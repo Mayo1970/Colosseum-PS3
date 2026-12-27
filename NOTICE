@@ -1,0 +1,64 @@
+License of the project
+======================
+
+This project as a whole, and each package built from it, is distributed under
+the GNU General Public License, version 3. See LICENSE. The parts listed below
+come under their own terms, which stay valid for each part alone.
+
+Scope of the MIT license
+=========================
+
+The MIT license in src/LICENSE.MIT applies to the decompilation: the source code in
+src, include and config, and ps3/tools/compile_battle_scripts.py and
+ps3/tools/battle_script_format.py. The separately licensed parts are listed
+below. The MIT license does NOT grant any rights to:
+
+  - The Pokémon Colosseum game or any of its original content (text,
+    graphics, audio, level data, etc.), including the original content in the
+    data tables that src/game/data reconstructs. These are the property of
+    their respective copyright holders (Nintendo, Genius Sonority, The Pokémon
+    Company).
+
+Users must legally obtain the original game themselves. This repository does
+not contain the game's disc image, executables or asset files.
+
+Source reference provenance
+===========================
+
+The decompilation comes from the public dougchansan/pkmn-colosseum project:
+
+  https://github.com/dougchansan/pkmn-colosseum
+
+Its HSD/sysdolphin source and type reconstruction uses the public
+doldecomp/melee project as a reference, principally its
+src/sysdolphin/baselib and extern/dolphin/include trees. The reproducible
+reference snapshot recorded for this integration is:
+
+  https://github.com/doldecomp/melee/commit/81153faa93ea558e08d102007f9b663ddb526884
+
+This notice records source provenance. It does not grant rights to third-party
+material or supersede the rights described above.
+
+Separately licensed PlayStation 3 port
+======================================
+
+Files under ps3 are not covered by the MIT license, except
+ps3/tools/compile_battle_scripts.py and ps3/tools/battle_script_format.py:
+
+  - The port's code, with its parts from Dolphin, Duskdega and F-Zero GX PS3,
+    is licensed under GPL-2.0-or-later. See ps3/LICENSE.
+  - ps3/game/legal* and ps3/tools/legal_data are derived from PKHeX and are
+    licensed under GPLv3. See LICENSE. This is why the project as a whole is
+    under GPLv3.
+  - The Dolphin SDK headers and sources in ps3/dolphin come from the public
+    doldecomp/melee project, which states no license. No license is granted
+    for them here.
+  - The pictures in ps3/gx/consoles.bin and ps3/gx/title.bin, and the shapes
+    in ps3/gx/icons.c, have the sources and licenses in ps3/CREDITS.md.
+
+Separately licensed MusyX sources
+=================================
+
+Portions of src/musyx/runtime are based on the AxioDL MusyX decompilation,
+Copyright (c) 2023 Axiomatic Data Laboratories, under the MIT license in
+src/musyx/LICENSE.AxioDL-musyx.

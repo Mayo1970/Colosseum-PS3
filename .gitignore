@@ -1,0 +1,21 @@
+# IDE folders
+.idea/
+.vs/
+
+# Caches
+__pycache__
+
+# The game's files
+*.dol
+*.rel
+*.iso
+*.gcm
+*.ciso
+*.rvz
+
+# Build files
+build/
+*.elf
+*.o
+*.map
+*.pkg

@@ -1,0 +1,115 @@
+# Small changes the port makes to decompiled functions (tools/cc.py): "function: old => new", on preprocessed text.
+# Casts as lvalues, which GCC rejects.
+floorDataBiosGetShadowReciveID: (u8*)p1 += idx * 4; => p1 = (u8*)p1 + idx * 4;
+_wazaEffectParseSea: (u8*)params += => params = (u8*)params +
+# Calls with fewer arguments than the function takes: CodeWarrior left the value in the argument register.
+menuSubGetPokemonSexForDisp: pokemonCheckValid() => pokemonCheckValid(a)
+pcBoxDetailDrawSprite2: pcBoxStreamGetState() => pcBoxStreamGetState(pane)
+pcBoxDrawModel: pcBoxStreamGetState() => pcBoxStreamGetState(unused)
+menuFaceAllocSlot: GSresReleaseOwnerItem(0x5C0) => { extern void release2(u32, u32) __asm__("GSresReleaseOwnerItem"); release2(0x5C0, (u32)saved.data); }
+GSmovieOpen_801E1924: THPPlayerSetBuffer() => { extern void set1(void*) __asm__("THPPlayerSetBuffer"); set1(lbl_8047B450); }
+menuTaisenPartyCheckSeq: menuFaceRequestPokemonFace(0, menuTaisenNextPartyEntry); => { extern void request3(s32, void*, u32) __asm__("menuFaceRequestPokemonFace"); request3(0, menuTaisenNextPartyEntry, (u32)lbl_803B6D68); }
+menuCBEntryPadInput: GSinputButtonsChanged() => ({ extern u32 changed1(s32) __asm__("GSinputButtonsChanged"); changed1(controller); })
+gfxSetDstAlpha: GXSetDstAlpha(*(u8*)(lbl_8047AA80 + 0x418)); => { extern void dst2(u32, u32) __asm__("GXSetDstAlpha"); dst2(*(u8*)(lbl_8047AA80 + 0x418), b); }
+filterStart: GSfilterCreate() => ({ extern void* create1(void*) __asm__("GSfilterCreate"); create1(arg); })
+# Pointer results declared u16: CodeWarrior passes the register on unchanged, GCC cuts it to 16 bits.
+menuTaisenBattleDrawPlayerName: heroBiosGetNamePtr(toolentryTaisenGetHeroPtr(player)) => ({ extern void* hero1(s32) __asm__("toolentryTaisenGetHeroPtr"); extern void* name1(void*) __asm__("heroBiosGetNamePtr"); name1(hero1(player)); })
+menuStatusDrawMoveDetail: extern u16 darkPokemonGetTableEntry(u16 id); => extern void* darkPokemonGetTableEntry(u16 id);
+menuStatusDrawMoveDetail: extern u32 darkPokemonEntryGet4(u16 id); => extern u32 darkPokemonEntryGet4(void* id);
+menuStatusDrawMoveDetail: extern u8 darkPokemonEntryGet1(u16 id); => extern u8 darkPokemonEntryGet1(void* id);
+menuStatusDrawMoveDetail: extern u8 darkPokemonEntryGet0(u16 id); => extern u8 darkPokemonEntryGet0(void* id);
+# Fade hooks take the texture second: the GameCube counts integers and floats apart, ELFv1 by position.
+fadeDaemon: if (!lbl_80466E30.hook(lbl_80466E30.pending, lbl_80466E30.elapsed => if (!((u8 (*)(u8, GStexture*, f32, f32, f32, f32)) lbl_80466E30.hook)(lbl_80466E30.pending, lbl_80466E30.texture, lbl_80466E30.elapsed
+fadeDaemon: lbl_80466E30.hookDuration, => lbl_80466E30.hookDuration
+fadeDaemon:                                lbl_80466E30.texture)) { => )) {
+fadeEffectHookFunction_carde_Init: fadeEffectHookFunction_carde => fadeEffectFuncUDLR2
+# The move name's message id goes on in r3 to GSmsgGetGSchar(): CodeWarrior does not cut an unused result.
+wsCmd5A: u8 wazaGetStatus => u32 wazaGetStatus
+wsCmdCC: u16 wazaGetStatus => u32 wazaGetStatus
+# Raw GameCube addresses: main memory starts at 0x80000000 there, and above 0x10000000 here.
+fsysCacheGetFreeSize: (u32)node <= 0x80000000 => (u32)node <= 0x10000000
+gsSmallHeapAlloc: (u32)p <= 0x80000000 => (u32)p <= 0x10000000
+streamHandle: + 0x40000000 => + 0
+sndStreamARAMUpdate: + 0x40000000 => + 0
+GSgfxRenderEnd: *(u32*)0x800000F8 => ({ extern u32 __OSBusClock; __OSBusClock; })
+mainClearExceptionVectors: memset((void*)(start + 0x80000000), 0, end - start); => ;
+# The script's integer arguments: native calls take them at their argument position (ELFv1), not in the next register.
+# cameraReturn, std170_cameraFocusOnCharacter and std177_characterMoveToCharacter have their integers before their floats.
+cms_op37_callStandard: lbl_80401BD8[intArgCount++] => lbl_80401BD8[GSvmFrameSlot(ctx, 0)->u == 170 || GSvmFrameSlot(ctx, 0)->u == 177 || GSvmFrameSlot(ctx, 0)->u == 179 ? intArgCount++ : i]
+# The buttons in the text have codes of their own (game/buttons.c).
+_msgGetCodeInfo__FP13MSG_TASK_WORKUsPP12tagFONT_INFO: head = (u8*)lbl_80478B08; => { extern u16* ps3_button_glyph(u8*, u16*, void**); u16* own = ps3_button_glyph(work, &code, outBank); if (own != 0) return own; } head = (u8*)lbl_80478B08;
+# The port's own versions (game/).
+GSscratchIsPtr: @port
+# The modules' code is the GameCube's (game/rel.c).
+floorRelPostRead: ((void (*)(void))module->prolog)(); => { extern void ps3_rel_call(u32); ps3_rel_call(module->prolog); }
+floorRelRelease: ((void (*)(void))module->epilog)(); => { extern void ps3_rel_call(u32); ps3_rel_call(module->epilog); }
+# They only jump to the SDK's function, so CodeWarrior hands on the arguments and the result.
+GSvecDot: @port
+GSvecDistance: @port
+GSvecSquareDistance: @port
+vecMag: @port
+# The definition splits the caller's 64-bit argument.
+gamedatasaveBiosSetMemcardID: @port
+# os/va.c has the PS3's.
+__va_arg: @port
+# They take a 2-byte struct as an integer: CodeWarrior has it in the high half, GCC in the low one.
+menuFightDrawPP: windowGetCursor(*(u32*)(ctx + 4)) >> 16 => windowGetCursor(*(u32*)(ctx + 4))
+menuFightDrawType: windowGetCursor(*(u32*)(arg1 + 4)) >> 16 => windowGetCursor(*(u32*)(arg1 + 4))
+# CodeWarrior passes a struct's address, which is what the function takes.
+menuStatusDrawMoveDetail: s32 h, MenuStatusColor color) => s32 h, MenuStatusColor* color)
+menuStatusDrawMoveDetail: , learn); => , &learn);
+menuStatusDrawMoveDetail: , cursor); => , &cursor);
+# It leaves the integer in r3 before a needless conversion to f32, and the callers take r3.
+gamedataGetPlaytime: @port
+# It reads the SDK's heap table (at &__OSStartTime + 0x10), which the port's heaps do not have.
+GSmemGetFreeTotal: @port
+# The game's log also goes to the port's log.
+GSlogWrite: lbl_80401058[0xFF] = 0; => lbl_80401058[0xFF] = 0; { extern void ps3_game_log(const char*) __asm__("ps3_game_log"); ps3_game_log(lbl_80401058); }
+# They read the result as the high half of an s64 (r3 of r3:r4). Here one register holds it all, so the shift gives 0.
+fsysSlotStatusFinishRead: (u32)(OSDisableInterrupts() >> 32) => (u32)OSDisableInterrupts()
+fsysARQDoneCompressed: (u32)(OSDisableInterrupts() >> 32) => (u32)OSDisableInterrupts()
+fsysARQDoneUncompressed: (u32)(OSDisableInterrupts() >> 32) => (u32)OSDisableInterrupts()
+# They record one of four floats and leave the others in f2-f4, where only the GameCube varargs find them.
+gfxSetOrtho: gfxRecordCommand(0x3a, 0xe, a) => gfxRecordCommand(0x3a, 0xe, a, b, c, d)
+gfxSetPerspective: gfxRecordCommand(0x39, 0xe, a) => gfxRecordCommand(0x39, 0xe, a, b, c, d)
+# The timer threads take their state from r5, where the GameCube code keeps its address.
+fightTimerCommandStart: GSthreadSetArgs(thread, 1); => GSthreadSetArgs(thread, 1, (u32)&lbl_80478800);
+fightTimerAllStart: GSthreadSetArgs(thread, 1); => GSthreadSetArgs(thread, 1, (u32)&lbl_80478810);
+# The field number goes on in r3, which is the register after six floats only on the GameCube.
+GSgfxSetViewportJitter: VIGetNextField(); => { extern u32 next_field(void) __asm__("VIGetNextField"); extern void jitter(f32, f32, f32, f32, f32, f32, u32) __asm__("GXSetViewportJitter"); jitter(p1, p2, p3, p4, p5, p6, next_field()); }
+GSgfxSetViewportJitter: GXSetViewportJitter(p1, p2, p3, p4, p5, p6); => ;
+# The GameCube DSP has a time budget, and a callback that starts 4 ms late drops the voices. A movie then never ends.
+salCtrlDsp: salGetStartDelay() => 0
+# PPCSync publishes the GX pipe here. This one runs on the interrupt thread, so it moved the ring under the main thread.
+salStartDsp: PPCSync(); => __asm__ volatile("sync" ::: "memory");
+# CodeWarrior converts a negative float to an unsigned 0, GCC to about 4 billion: a loop count and a table index.
+_electronRender: step = 1.0f / (f32)segments; => if ((s32)segments < 0) segments = 0; step = 1.0f / (f32)segments;
+CalcBus: v = (vol * 127) - (f32) i; => if ((s32)i < 0) i = 0; v = (vol * 127) - (f32) i;
+# 16:9 (game/screen.c): the lens flare's pictures keep their shape, and the billboard over the whole view fills it.
+flareDraw: elem->scale * (GStextureGetXsize(texture) >> 1) => elem->scale * ({ extern f32 ps3_screen_squeeze(void); ps3_screen_squeeze(); }) * (GStextureGetXsize(texture) >> 1)
+_billboardUpdate: billboardScale.y * aspect => billboardScale.y * aspect / ({ extern f32 ps3_screen_squeeze(void); ps3_screen_squeeze(); })
+# This one draws the captured picture over the whole screen with the sprites' camera.
+fadeEffectFluidDraw: spriteSetEnv(); => { extern void ps3_sprite_env_full(void); ps3_sprite_env_full(); }
+# Above 640x480 a picture at its own size stays half a texel inside its part of the texture (game/screen.c).
+winSpriteDrawTexture: sQuadU[0] = sQuadU[1] = (f32)left / => { extern f32 ps3_texel_inset(s32, s32); insetU = ps3_texel_inset(sprite->crop_width, sprite->width); insetV = ps3_texel_inset(sprite->crop_height, sprite->height); } sQuadU[0] = sQuadU[1] = ((f32)left + insetU) /
+winSpriteDrawTexture: (f32)(left + width) / => ((f32)(left + width) - insetU) /
+winSpriteDrawTexture: (f32)(top + height) / => ((f32)(top + height) - insetV) /
+winSpriteDrawTexture: (f32)top / => ((f32)top + insetV) /
+winSpriteDrawTexture: f32 center_x; => f32 center_x, insetU, insetV;
+# The distortion effect's picture of the scene (game/capture.c): one a frame, and nothing waits for its end.
+GSgfxRenderEnd: GXSetDrawDone(); => { extern u8 ps3_render_end_waits(void); if (ps3_render_end_waits()) GXSetDrawDone(); else lbl_8047AA91 = 1; }
+_GSeffectDrawAll: cur = ((GSEffectGlobals*) => { extern void ps3_capture_frame(void); ps3_capture_frame(); } cur = ((GSEffectGlobals*)
+_distortionRender: count = GSmodelGetPoolCount(); => count = ({ extern u8 ps3_capture_shared(u32); ps3_capture_shared(*(u16*)(p + 0x28)); }) ? 0 : GSmodelGetPoolCount();
+# The 2D record without the vertices that a pass does not draw (game/record.c).
+gfxRunQueue: while (cursor < => { extern void ps3_play_record(u32); ps3_play_record(cursor); } while (0 &&
+# Each part of a model has a name for the in-between pictures (game/tasks.c).
+HSD_DObjDisp: for (p = dobj->pobj; => { extern void ps3_object(const void*); ps3_object(dobj); } for (p = dobj->pobj;
+HSD_DObjDisp: HSD_MObjSetCurrent(((void*)0)); => { extern void ps3_object(const void*); ps3_object(0); } HSD_MObjSetCurrent(((void*)0));
+# No file of a Pokemon goes into the box while its screen is open (game/import.c).
+pcBoxOpen: pcBoxRun(); => { extern volatile int ps3_box_screen; ps3_box_screen = 1; pcBoxRun(); ps3_box_screen = 0; }
+# The game's thread can run where this one lets go of the lock: a note it stops there would play on. So the marks go
+# before that, right after the mixer has read them.
+snd_handle_irq: lbl_8047B024[v].changed[i] = 0; => ;
+snd_handle_irq: salCtrlDsp(salAiGetDest()); => salCtrlDsp(salAiGetDest()); for (v = 0; v < lbl_8047B05D; ++v) for (i = 0; i < 5; ++i) lbl_8047B024[v].changed[i] = 0;
+# And a note stopped between two steps would be marked for the last step, where the mixer sees no stop for a new note.
+snd_handle_irq: synthHandle(256); => synthHandle(256); hwSetTimeOffset(0);
